@@ -1,2 +1,0 @@
-# NavigatingByNightmares
-NxN Book
