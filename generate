@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+#==============================================================================#
+#  generate — compile LaTeX sources for Navigating by Nightmares               #
+#                                                                               #
+#  Usage:                                                                       #
+#    ./generate -chapter_1    compile Chapter I as a standalone PDF            #
+#    ./generate -chapter_2    compile Chapter II as a standalone PDF           #
+#    ./generate -chapter_3    compile Chapter III as a standalone PDF          #
+#    ./generate -book         compile the full book as a single PDF            #
+#    ./generate -all          compile every chapter and the full book          #
+#==============================================================================#
+
+set -euo pipefail
+
+# ── Resolve script location so the script can be called from any directory ───
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+OUTPUT_DIR="$SCRIPT_DIR/output"
+
+# ── Helpers ──────────────────────────────────────────────────────────────────
+
+die() {
+  echo "error: $*" >&2
+  exit 1
+}
+
+require_pdflatex() {
+  command -v pdflatex &>/dev/null || \
+    die "pdflatex not found. Install TeX Live (e.g. 'apt install texlive-full')."
+}
+
+# Compile a single .tex file.
+# $1 — path to the .tex source (absolute or relative to SCRIPT_DIR)
+# $2 — human-readable label for progress messages
+compile() {
+  local src="$1"
+  local label="$2"
+  local base
+  base="$(basename "$src" .tex)"
+
+  echo ""
+  echo "==> Compiling $label …"
+  echo "    source : $src"
+  echo "    output : $OUTPUT_DIR/$base.pdf"
+  echo ""
+
+  # Run twice so LaTeX can resolve cross-references and the table of contents.
+  pdflatex \
+    -interaction=nonstopmode \
+    -output-directory="$OUTPUT_DIR" \
+    "$src"
+
+  pdflatex \
+    -interaction=nonstopmode \
+    -output-directory="$OUTPUT_DIR" \
+    "$src"
+
+  echo ""
+  echo "    ✓ Done: $OUTPUT_DIR/$base.pdf"
+}
+
+# ── Main ─────────────────────────────────────────────────────────────────────
+
+if [[ $# -eq 0 ]]; then
+  echo "Usage: $0 -chapter_1 | -chapter_2 | -chapter_3 | -book | -all"
+  exit 1
+fi
+
+require_pdflatex
+mkdir -p "$OUTPUT_DIR"
+
+case "$1" in
+  -chapter_1)
+    compile "$SCRIPT_DIR/chapters/chapter_1.tex" "Chapter I — Resurrection"
+    ;;
+
+  -chapter_2)
+    compile "$SCRIPT_DIR/chapters/chapter_2.tex" "Chapter II — Descent"
+    ;;
+
+  -chapter_3)
+    compile "$SCRIPT_DIR/chapters/chapter_3.tex" "Chapter III — Wandering"
+    ;;
+
+  -book)
+    compile "$SCRIPT_DIR/book.tex" "Full book"
+    ;;
+
+  -all)
+    compile "$SCRIPT_DIR/chapters/chapter_1.tex" "Chapter I — Resurrection"
+    compile "$SCRIPT_DIR/chapters/chapter_2.tex" "Chapter II — Descent"
+    compile "$SCRIPT_DIR/chapters/chapter_3.tex" "Chapter III — Wandering"
+    compile "$SCRIPT_DIR/book.tex"               "Full book"
+    ;;
+
+  *)
+    echo "Unknown argument: $1"
+    echo "Usage: $0 -chapter_1 | -chapter_2 | -chapter_3 | -book | -all"
+    exit 1
+    ;;
+esac
+
+echo ""
+echo "All requested PDFs are in: $OUTPUT_DIR/"

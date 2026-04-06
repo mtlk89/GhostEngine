@@ -1,0 +1,101 @@
+%==============================================================================%
+%  Navigating by Nightmares — master book file                                 %
+%  Compile:  pdflatex book.tex  (run twice for correct page refs)              %
+%  Or use:   ./generate -book                                                   %
+%==============================================================================%
+\documentclass[12pt, twoside, openright]{book}
+
+% ── Encoding & fonts ──────────────────────────────────────────────────────────
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{tgpagella}
+\renewcommand{\rmdefault}{qpl}
+
+% ── Page layout ───────────────────────────────────────────────────────────────
+\usepackage[
+  a5paper,
+  inner   = .5cm,
+  outer   = .5cm,
+  top     = .5cm,
+  bottom  = .5cm
+]{geometry}
+
+% ── Standalone chapter compilation ────────────────────────────────────────────
+\usepackage{subfiles}
+
+% ── Typography ────────────────────────────────────────────────────────────────
+% Justified text is LaTeX's default; microtype refines inter-word spacing.
+\usepackage{microtype}
+
+% ── Colours ───────────────────────────────────────────────────────────────────
+\usepackage[dvipsnames]{xcolor}
+\definecolor{scenebar}{gray}{0.65}   % colour used for the new-scene rule
+
+% ── Chapter heading style ─────────────────────────────────────────────────────
+\usepackage{titlesec}
+
+% Display Roman chapter numbers
+\renewcommand{\thechapter}{\Roman{chapter}}
+
+%   Chapter I
+%   ─ large gap ─
+%   Title Text
+\titleformat{\chapter}[display]
+  {\normalfont\centering\large\scshape}   % format applied to label
+  {Chapter \thechapter}                   % label text
+  {0.6em}                                 % vertical space between label & title
+  {\centering\huge\bfseries}              % format applied to title
+  []                                      % after-code (empty)
+
+\titlespacing*{\chapter}
+  {0pt}    % left indent
+  {60pt}   % space before (top of chapter page)
+  {48pt}   % space after (before first paragraph)
+
+% ── New-scene separator ───────────────────────────────────────────────────────
+% Usage: \newscene
+% Inserts a page-wide light horizontal bar to mark a scene break.
+\newcommand{\newscene}{%
+  \par
+  \vspace{1.8em}%
+  {\color{scenebar}\noindent\rule{\linewidth}{0.5pt}}%
+  \par
+  \vspace{1.8em}%
+}
+
+% ── Widow & orphan control ───────────────────────────────────────────────────
+\widowpenalty  = 10000
+\clubpenalty   = 10000
+
+% ── Paragraph style ──────────────────────────────────────────────────────────
+% Use block paragraphs: no indentation and 1.5-line spacing between paragraphs.
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{.5\baselineskip}
+
+%==============================================================================%
+\begin{document}
+
+\frontmatter
+
+% ── Title page ────────────────────────────────────────────────────────────────
+\begin{titlepage}
+  \centering
+  \vspace*{4cm}
+  {\Huge\bfseries The Ghost Engine\par}
+  \vspace{1.5cm}
+  {\Large\itshape CWE_8\par}
+  \vfill
+  {\large\today\par}
+\end{titlepage}
+
+\tableofcontents
+
+\mainmatter
+
+% ── Chapters ─────────────────────────────────────────────────────────────────
+\subfile{chapters/chapter_1}
+\subfile{chapters/chapter_2}
+\subfile{chapters/chapter_3}
+
+\end{document}
